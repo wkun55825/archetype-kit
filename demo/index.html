@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>跨年夜，你是哪种守夜人？ · archetype-kit demo</title>
+<style>
+  :root {
+    --navy-950: #060b1d;
+    --navy-900: #0a1230;
+    --navy-800: #111c47;
+    --gold: #e8c476;
+    --gold-bright: #f6dc9f;
+    --ink: #f4f1e6;
+    --ink-dim: #b9bed6;
+    --card: rgba(17, 28, 71, 0.72);
+    --line: rgba(232, 196, 118, 0.28);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(246,220,159,.9), transparent 60%),
+      radial-gradient(1px 1px at 82% 12%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(1.5px 1.5px at 68% 32%, rgba(246,220,159,.7), transparent 60%),
+      radial-gradient(1px 1px at 28% 58%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 90% 66%, rgba(246,220,159,.8), transparent 60%),
+      radial-gradient(1px 1px at 45% 84%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(ellipse 90% 55% at 50% -10%, #24377e 0%, transparent 60%),
+      linear-gradient(180deg, var(--navy-900), var(--navy-950) 70%);
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px 40px;
+  }
+  main { width: 100%; max-width: 520px; }
+  .eyebrow {
+    text-align: center; letter-spacing: .35em; font-size: 12px;
+    color: var(--gold); text-transform: uppercase; margin: 18px 0 10px;
+  }
+  h1 {
+    text-align: center; font-size: clamp(26px, 7vw, 36px); line-height: 1.3;
+    font-weight: 700; text-wrap: balance;
+  }
+  h1 .gold { color: var(--gold-bright); }
+  .subtitle { text-align: center; color: var(--ink-dim); margin: 12px 0 26px; font-size: 15px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px 22px; backdrop-filter: blur(10px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(246,220,159,.15);
+  }
+  .progress-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .progress-bar {
+    height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    transition: width .45s cubic-bezier(.22,1,.36,1);
+  }
+  .progress-label { display: flex; justify-content: space-between; color: var(--ink-dim); font-size: 13px; margin: 10px 2px 20px; }
+  .question { font-size: 21px; line-height: 1.55; font-weight: 600; margin-bottom: 20px; text-wrap: balance; }
+  .options { display: grid; gap: 12px; }
+  button.option {
+    appearance: none; text-align: left; cursor: pointer; width: 100%;
+    font: inherit; font-size: 16px; line-height: 1.5; color: var(--ink);
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 15px 16px; min-height: 56px;
+    transition: border-color .18s, background .18s, transform .18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.option:hover, button.option:focus-visible {
+    border-color: var(--gold); background: rgba(232,196,118,.1); outline: none;
+  }
+  button.option:active { transform: scale(.985); }
+  .fade-in { animation: rise .45s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .progress-bar { transition: none; } }
+
+  .result-badge {
+    display: inline-block; padding: 5px 14px; border-radius: 99px; font-size: 13px;
+    color: var(--navy-950); background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    font-weight: 700; letter-spacing: .08em;
+  }
+  .result-title { font-size: clamp(30px, 8vw, 40px); margin: 16px 0 6px; color: var(--gold-bright); }
+  .result-tagline { color: var(--ink-dim); font-size: 16px; margin-bottom: 16px; }
+  .result-desc { line-height: 1.85; font-size: 16px; margin-bottom: 24px; }
+  .dim-row { margin-bottom: 14px; }
+  .dim-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .dim-head .value { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+  .dim-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .dim-fill {
+    height: 100%; border-radius: 99px; width: 0;
+    background: linear-gradient(90deg, #b98f3e, var(--gold-bright));
+    transition: width .8s cubic-bezier(.22,1,.36,1);
+  }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+  .btn {
+    appearance: none; cursor: pointer; font: inherit; font-size: 16px; font-weight: 600;
+    border-radius: 14px; padding: 15px 12px; min-height: 54px;
+    transition: transform .18s, background .18s, border-color .18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { border: none; color: var(--navy-950); background: linear-gradient(90deg, var(--gold), var(--gold-bright)); }
+  .btn-ghost { color: var(--ink); background: transparent; border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--gold); }
+  .shared-note { color: var(--ink-dim); font-size: 14px; margin-bottom: 14px; }
+  footer { text-align: center; color: var(--ink-dim); font-size: 13px; margin-top: 26px; line-height: 1.7; }
+  footer code { color: var(--gold); font-family: ui-monospace, monospace; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">New Year Watchkeeper</p>
+  <h1>跨年夜，你是哪种<span class="gold">守夜人</span>？</h1>
+  <p class="subtitle">6 道题 · 1 分钟 · 测测你迎接新年的打开方式</p>
+
+  <section class="card" id="quiz-card" aria-live="polite">
+    <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="progress-label"><span id="progress-text"></span><span>凭第一感觉选就好</span></div>
+    <div id="question-area"></div>
+  </section>
+
+  <section class="card hidden" id="result-card" aria-live="polite"></section>
+
+  <footer>
+    由开源库 <code>archetype-kit</code> 驱动 · 确定性计分 · 答案不离开你的浏览器<br />
+    娱乐测试，结果没有对错
+  </footer>
+</main>
+
+<script type="module">
+import { defineQuiz, scoreQuiz, encodeResult, decodeResult } from "../src/index.js";
+
+// Same quiz as examples/new-year-watchkeeper.json, embedded so the demo
+// is a single self-contained page (plus the library import above).
+const quiz = defineQuiz({
+  id: "new-year-watchkeeper",
+  title: "跨年夜，你是哪种守夜人？",
+  dimensions: [
+    { id: "spark", label: "热闹值" },
+    { id: "ritual", label: "仪式感" },
+    { id: "calm", label: "松弛感" },
+    { id: "plan", label: "计划力" },
+  ],
+  questions: [
+    { id: "q1", text: "12 月 31 日晚上 7 点，你的第一件事是？", options: [
+      { id: "a", label: "拉个群，喊人去江边占看烟花的位置", scores: { spark: 3, ritual: 1 } },
+      { id: "b", label: "点上香薰，翻开手账写新年愿望", scores: { ritual: 3, plan: 1 } },
+      { id: "c", label: "洗个热水澡，换上最舒服的睡衣", scores: { calm: 3, spark: 1 } },
+      { id: "d", label: "打开清单，核对今晚的订座和路线", scores: { plan: 3, calm: 1 } },
+    ]},
+    { id: "q2", text: "朋友临时说要来你家一起跨年，你？", options: [
+      { id: "a", label: "越热闹越好，顺手再喊几个", scores: { spark: 3, calm: 1 } },
+      { id: "b", label: "赶紧布置灯串，留个拍照角", scores: { ritual: 3, spark: 1 } },
+      { id: "c", label: "来可以，但别打扰我看晚会", scores: { calm: 3, plan: 1 } },
+      { id: "d", label: "先确认人数，再调整采购清单", scores: { plan: 3, ritual: 1 } },
+    ]},
+    { id: "q3", text: "倒计时还有十分钟，你在干嘛？", options: [
+      { id: "a", label: "举着手机开直播，和大家一起喊", scores: { spark: 3, plan: 1 } },
+      { id: "b", label: "把今年的照片一张张翻完", scores: { ritual: 3, calm: 1 } },
+      { id: "c", label: "窝在沙发里，零食已经就位", scores: { calm: 3, ritual: 1 } },
+      { id: "d", label: "检查明天的闹钟和出行安排", scores: { plan: 3, spark: 1 } },
+    ]},
+    { id: "q4", text: "新年第一条朋友圈，你会发什么？", options: [
+      { id: "a", label: "和朋友们的合照，九宫格拉满", scores: { spark: 3, ritual: 1 } },
+      { id: "b", label: "一句写了很久的新年寄语", scores: { ritual: 3, plan: 1 } },
+      { id: "c", label: "大概率不发，看看就好", scores: { calm: 3, spark: 1 } },
+      { id: "d", label: "新年目标清单，条条列清楚", scores: { plan: 3, calm: 1 } },
+    ]},
+    { id: "q5", text: "跨年夜的夜宵，你选？", options: [
+      { id: "a", label: "烧烤火锅，围一桌才有气氛", scores: { spark: 3, calm: 1 } },
+      { id: "b", label: "一杯热红酒，配一块小蛋糕", scores: { ritual: 3, spark: 1 } },
+      { id: "c", label: "泡面加蛋，简单但满足", scores: { calm: 3, plan: 1 } },
+      { id: "d", label: "提前订好的那家，准时送达", scores: { plan: 3, ritual: 1 } },
+    ]},
+    { id: "q6", text: "零点钟声敲响的那一刻，你最想？", options: [
+      { id: "a", label: "和身边的人拥抱欢呼", scores: { spark: 3, plan: 1 } },
+      { id: "b", label: "在心里默默许一个愿", scores: { ritual: 3, calm: 1 } },
+      { id: "c", label: "长舒一口气：又一年，挺好", scores: { calm: 3, ritual: 1 } },
+      { id: "d", label: "想：明年第一件事，从哪开始", scores: { plan: 3, spark: 1 } },
+    ]},
+  ],
+  results: [
+    { id: "fireworks-host", title: "烟火派对家", tagline: "有你在的地方，就是跨年现场",
+      description: "你的跨年夜自带音响和灯光。人越多你越来劲，倒计时对你来说不是结束，是一场大派对的高潮。朋友们的新年合照里，你永远站在最中间。",
+      target: { spark: 62, ritual: 28, calm: 28, plan: 28 } },
+    { id: "ritual-keeper", title: "仪式感收藏家", tagline: "把日子过成值得纪念的样子",
+      description: "你相信认真告别，才能好好开始。愿望要写下来，照片要翻一遍，零点的愿要默默许。你的跨年夜不吵不闹，但每一个细节都被你温柔地安放好了。",
+      target: { spark: 28, ritual: 62, calm: 28, plan: 28 } },
+    { id: "blanket-philosopher", title: "被窝哲学家", tagline: "松弛，是最高级的跨年方式",
+      description: "别人的跨年是奔赴，你的跨年是安顿。睡衣、沙发、零食和一部好电影，就是你对新年最诚实的迎接方式。你早就想通了：舒服，比热闹重要。",
+      target: { spark: 28, ritual: 28, calm: 62, plan: 28 } },
+    { id: "countdown-planner", title: "跨年策划师", tagline: "倒计时三、二、一，都在你掌控之中",
+      description: "订座、路线、清单、闹钟——你的跨年夜像一场排练过的好戏。别人手忙脚乱的时候，你已经把明年的第一步都想好了。靠谱，是你给新年的见面礼。",
+      target: { spark: 28, ritual: 28, calm: 28, plan: 62 } },
+  ],
+});
+
+const quizCard = document.getElementById("quiz-card");
+const resultCard = document.getElementById("result-card");
+const questionArea = document.getElementById("question-area");
+const progressBar = document.getElementById("progress-bar");
+const progressText = document.getElementById("progress-text");
+
+let current = 0;
+const answers = {};
+
+function renderQuestion() {
+  const question = quiz.questions[current];
+  progressBar.style.width = `${(current / quiz.questions.length) * 100}%`;
+  progressText.textContent = `第 ${current + 1} / ${quiz.questions.length} 题`;
+
+  questionArea.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "fade-in";
+
+  const heading = document.createElement("p");
+  heading.className = "question";
+  heading.textContent = question.text;
+  wrap.appendChild(heading);
+
+  const options = document.createElement("div");
+  options.className = "options";
+  for (const option of question.options) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "option";
+    button.textContent = option.label;
+    button.addEventListener("click", () => {
+      answers[question.id] = option.id;
+      current += 1;
+      if (current < quiz.questions.length) renderQuestion();
+      else finish();
+    });
+    options.appendChild(button);
+  }
+  wrap.appendChild(options);
+  questionArea.appendChild(wrap);
+}
+
+function renderResult(result, dimensions, match, { shared = false } = {}) {
+  quizCard.classList.add("hidden");
+  resultCard.classList.remove("hidden");
+  resultCard.innerHTML = "";
+
+  const wrap = document.createElement("div");
+  wrap.className = "fade-in";
+
+  if (shared) {
+    const note = document.createElement("p");
+    note.className = "shared-note";
+    note.textContent = "这是朋友分享给你的结果 —— 你是哪一种？";
+    wrap.appendChild(note);
+  }
+
+  const badge = document.createElement("span");
+  badge.className = "result-badge";
+  badge.textContent = match != null ? `匹配度 ${match}%` : "你的守夜人类型";
+  wrap.appendChild(badge);
+
+  const title = document.createElement("h2");
+  title.className = "result-title";
+  title.textContent = result.title;
+  wrap.appendChild(title);
+
+  if (result.tagline) {
+    const tagline = document.createElement("p");
+    tagline.className = "result-tagline";
+    tagline.textContent = result.tagline;
+    wrap.appendChild(tagline);
+  }
+
+  const desc = document.createElement("p");
+  desc.className = "result-desc";
+  desc.textContent = result.description;
+  wrap.appendChild(desc);
+
+  const fills = [];
+  for (const dim of quiz.dimensions) {
+    const value = Math.round(dimensions[dim.id] ?? 0);
+    const row = document.createElement("div");
+    row.className = "dim-row";
+    row.innerHTML = `
+      <div class="dim-head"><span></span><span class="value">${value}</span></div>
+      <div class="dim-track"><div class="dim-fill"></div></div>`;
+    row.querySelector(".dim-head span").textContent = dim.label;
+    fills.push([row.querySelector(".dim-fill"), value]);
+    wrap.appendChild(row);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "btn btn-primary";
+  shareButton.textContent = "复制分享链接";
+  shareButton.addEventListener("click", async () => {
+    const payload = { r: result.id, d: dimensions, m: match };
+    const url = `${location.origin}${location.pathname}#${encodeResult(payload)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      shareButton.textContent = "已复制，去分享吧";
+    } catch {
+      history.replaceState(null, "", `#${encodeResult(payload)}`);
+      shareButton.textContent = "链接已在地址栏";
+    }
+    setTimeout(() => { shareButton.textContent = "复制分享链接"; }, 2400);
+  });
+
+  const restartButton = document.createElement("button");
+  restartButton.type = "button";
+  restartButton.className = "btn btn-ghost";
+  restartButton.textContent = shared ? "我也测一测" : "再测一次";
+  restartButton.addEventListener("click", restart);
+
+  actions.append(shareButton, restartButton);
+  wrap.appendChild(actions);
+  resultCard.appendChild(wrap);
+
+  requestAnimationFrame(() => {
+    for (const [fill, value] of fills) fill.style.width = `${value}%`;
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function finish() {
+  progressBar.style.width = "100%";
+  const outcome = scoreQuiz(quiz, answers);
+  const match = outcome.ranking[0].match;
+  history.replaceState(
+    null, "",
+    `#${encodeResult({ r: outcome.result.id, d: outcome.dimensions, m: match })}`
+  );
+  renderResult(outcome.result, outcome.dimensions, match);
+}
+
+function restart() {
+  current = 0;
+  for (const key of Object.keys(answers)) delete answers[key];
+  history.replaceState(null, "", location.pathname);
+  resultCard.classList.add("hidden");
+  quizCard.classList.remove("hidden");
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Shared result in the URL hash? Show it first.
+let sharedShown = false;
+if (location.hash.length > 1) {
+  try {
+    const payload = decodeResult(location.hash.slice(1));
+    const result = quiz.results.find((r) => r.id === payload.r);
+    if (result && payload.d) {
+      renderResult(result, payload.d, payload.m ?? null, { shared: true });
+      sharedShown = true;
+    }
+  } catch {
+    // Not a valid shared result; fall through to the quiz.
+  }
+}
+if (!sharedShown) renderQuestion();
+</script>
+</body>
+</html>
