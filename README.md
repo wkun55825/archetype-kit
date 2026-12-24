@@ -14,14 +14,14 @@ Most quiz tools will happily let you ship a quiz where half the results are math
 ## Install
 
 ```sh
-npm install archetype-kit
+npm install github:wkun55825/archetype-kit
 ```
 
 Or use it straight from a CDN in the browser:
 
 ```html
 <script type="module">
-  import { defineQuiz, scoreQuiz } from "https://cdn.jsdelivr.net/npm/archetype-kit/src/index.js";
+  import { defineQuiz, scoreQuiz } from "https://cdn.jsdelivr.net/gh/wkun55825/archetype-kit@main/src/index.js";
 </script>
 ```
 

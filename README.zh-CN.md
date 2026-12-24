@@ -14,14 +14,14 @@
 ## 安装
 
 ```sh
-npm install archetype-kit
+npm install github:wkun55825/archetype-kit
 ```
 
 也可以在浏览器里直接用 CDN：
 
 ```html
 <script type="module">
-  import { defineQuiz, scoreQuiz } from "https://cdn.jsdelivr.net/npm/archetype-kit/src/index.js";
+  import { defineQuiz, scoreQuiz } from "https://cdn.jsdelivr.net/gh/wkun55825/archetype-kit@main/src/index.js";
 </script>
 ```
 
